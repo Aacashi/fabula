@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fabula - Study Partner</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- HOME PAGE -->
+  <div id="home-page" class="page active">
+    <div class="notebook-container">
+      <div class="notebook-header">
+        <h1 class="notebook-title">Discussions</h1>
+        <button id="btn-new-discussion" class="icon-btn" aria-label="New Discussion" title="New Discussion">
+          <span class="material-icons">add_circle</span>
+        </button>
+      </div>
+      <div class="notebook-holes">
+        <span class="hole"></span><span class="hole"></span><span class="hole"></span>
+      </div>
+      <div class="notebook-lines" id="discussions-list">
+        <div class="empty-state">
+          <span class="material-icons empty-icon">menu_book</span>
+          <p>No discussions yet.<br>Tap + to start studying!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating buttons -->
+    <button id="btn-dark-mode" class="floating-btn darkmode-btn" aria-label="Toggle dark mode">
+      <span class="material-icons">dark_mode</span>
+    </button>
+    <button id="btn-settings" class="floating-btn settings-btn" aria-label="Settings">
+      <span class="material-icons">settings</span>
+    </button>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="icon-btn modal-close" data-close="settings-modal"><span class="material-icons">close</span></button>
+      </div>
+      <label class="setting-row">
+        <span>Smallest.ai API Key</span>
+        <input type="password" id="input-api-key" placeholder="Enter API key">
+      </label>
+      <label class="setting-row">
+        <span>Voice</span>
+        <select id="select-voice">
+          <option value="emily">Emily</option>
+          <option value="oliver">Oliver</option>
+          <option value="sophia">Sophia</option>
+          <option value="liam">Liam</option>
+        </select>
+      </label>
+      <button id="btn-save-settings" class="btn-primary">Save</button>
+    </div>
+  </div>
+
+  <!-- NEW DISCUSSION MODAL -->
+  <div id="new-discussion-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>New Discussion</h2>
+        <button class="icon-btn modal-close" data-close="new-discussion-modal"><span class="material-icons">close</span></button>
+      </div>
+      <label class="setting-row">
+        <span>Discussion Name</span>
+        <input type="text" id="input-discussion-name" placeholder="e.g. Chapter 5 - Biology">
+      </label>
+      <label class="setting-row">
+        <span>Upload Source (PDF, DOC, TXT, Audio)</span>
+        <input type="file" id="input-resource-file" accept=".pdf,.doc,.docx,.txt,.mp3,.wav,.m4a,.mp4" multiple>
+      </label>
+      <p class="hint">At least one source file is required.</p>
+      <button id="btn-create-discussion" class="btn-primary">Create</button>
+      <div id="upload-progress" class="hidden">
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <p class="progress-text">Uploading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCUSSION PAGE -->
+  <div id="discussion-page" class="page">
+    <div class="discussion-header">
+      <button id="btn-back" class="icon-btn" aria-label="Back">
+        <span class="material-icons">arrow_back</span>
+      </button>
+      <h2 id="discussion-title" class="discussion-name">Discussion</h2>
+      <button id="btn-logs" class="icon-btn" aria-label="Logs & Stats" title="Logs & Stats">
+        <span class="material-icons">edit_note</span>
+      </button>
+    </div>
+
+    <div class="discussion-body">
+      <!-- Resources pane -->
+      <div class="resources-pane" id="resources-pane">
+        <div class="pane-header">
+          <h3>Resources</h3>
+          <button id="btn-add-resource" class="icon-btn small" title="Add Resource">
+            <span class="material-icons">upload_file</span>
+          </button>
+        </div>
+        <div id="resources-list" class="resources-list"></div>
+        <input type="file" id="input-add-resource" class="hidden" accept=".pdf,.doc,.docx,.txt,.mp3,.wav,.m4a,.mp4">
+      </div>
+
+      <!-- Left resize handle -->
+      <div class="resize-handle" id="resize-left" title="Drag to resize"></div>
+
+      <!-- Blob area -->
+      <div class="blob-area" id="blob-area">
+        <canvas id="blob-canvas"></canvas>
+        <p id="blob-status" class="blob-status">Ready</p>
+      </div>
+
+      <!-- Right resize handle -->
+      <div class="resize-handle" id="resize-right" title="Drag to resize"></div>
+
+      <!-- Transcript area -->
+      <div class="transcript-area" id="transcript-area">
+        <div class="pane-header">
+          <h3>Live Transcript</h3>
+        </div>
+        <div id="transcript-content" class="transcript-content"></div>
+      </div>
+    </div>
+
+    <!-- Mode bar -->
+    <nav class="mode-bar" id="mode-bar">
+      <button class="mode-btn" data-mode="recap_errors" title="Recap Errors" disabled>
+        <span class="material-icons">replay</span>
+        <span class="mode-label">Recap</span>
+        <span class="lock-badge"><span class="material-icons tiny">lock</span></span>
+      </button>
+      <button class="mode-btn" data-mode="quiz_me" title="Quiz Me">
+        <span class="material-icons">quiz</span>
+        <span class="mode-label">Quiz</span>
+      </button>
+      <button class="mode-btn" data-mode="active_recall" title="Active Recall">
+        <span class="material-icons">psychology</span>
+        <span class="mode-label">Recall</span>
+      </button>
+      <button class="mode-btn" data-mode="explain" title="Explain like a Podcast">
+        <span class="material-icons">podcasts</span>
+        <span class="mode-label">Explain</span>
+      </button>
+      <button class="mode-btn" data-mode="doubt" title="I Have a Doubt">
+        <span class="material-icons">help_outline</span>
+        <span class="mode-label">Doubt</span>
+      </button>
+      <button class="mode-btn" data-mode="glossary" title="Glossary">
+        <span class="material-icons">menu_book</span>
+        <span class="mode-label">Glossary</span>
+      </button>
+      <div class="mode-divider"></div>
+      <button class="stop-btn hidden" id="btn-stop-ai" title="Stop AI">
+        <span class="material-icons">pause</span>
+        <span class="mode-label">Stop</span>
+      </button>
+    </nav>
+
+    <!-- Voice controls (shown in voice-enabled modes) -->
+    <div id="voice-controls" class="voice-controls hidden">
+      <button id="btn-record" class="record-btn" aria-label="Record">
+        <span class="material-icons">mic</span>
+      </button>
+      <button id="btn-stop-record" class="record-btn recording hidden" aria-label="Stop Recording">
+        <span class="material-icons">stop</span>
+      </button>
+    </div>
+
+    <!-- Text input (shown in non-voice modes or as fallback) -->
+    <div id="text-controls" class="text-controls hidden">
+      <input type="text" id="input-message" placeholder="Type your message...">
+      <button id="btn-send" class="icon-btn" aria-label="Send">
+        <span class="material-icons">send</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LOGS & STATS PANEL -->
+  <div id="logs-panel" class="slide-panel hidden">
+    <div class="panel-header">
+      <h2>Session Logs & Stats</h2>
+      <button class="icon-btn" id="btn-close-logs"><span class="material-icons">close</span></button>
+    </div>
+    <div class="panel-body">
+      <div class="stats-section">
+        <h3>Accuracy</h3>
+        <div id="accuracy-display" class="stat-card">
+          <span class="stat-number">--</span>
+          <span class="stat-label">Quiz Accuracy</span>
+        </div>
+        <h3>Study Time (Last 7 Days)</h3>
+        <canvas id="study-chart" class="study-chart"></canvas>
+      </div>
+      <div class="logs-section">
+        <h3>Past Sessions</h3>
+        <div id="session-logs" class="session-logs"></div>
+      </div>
+      <div class="errors-section">
+        <h3>Quiz Errors</h3>
+        <div id="error-logs" class="error-logs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/blob.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
